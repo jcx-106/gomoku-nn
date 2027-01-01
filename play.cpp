@@ -8,7 +8,6 @@
 #endif
 const int N=15;
 const int BLACK=1,WHITE=2;
-const double LR=0.05;
 int bd[N*N];
 char msg[128];
 int winp(int p,int r,int c){
@@ -48,10 +47,6 @@ int pickmove(int *il){
 	int k=argmax();
 	if(bd[k]){
 		(*il)++;
-		y=k;
-		back();
-		step(-LR);
-		fwd();
 	}
 	setmask(bd);
 	fwdm2();
@@ -126,7 +121,7 @@ int main(){
 		}
 		bd[pos]=WHITE;
 		if(il)
-			sprintf(msg,"你在 第 %d 行 第 %d 列 落子，网络首选踩到已有棋子，压了一下后下在 第 %d 行 第 %d 列",r+1,c+1,pos/N+1,pos%N+1);
+			sprintf(msg,"你在 第 %d 行 第 %d 列 落子，网络首选踩到已有棋子，改下在 第 %d 行 第 %d 列",r+1,c+1,pos/N+1,pos%N+1);
 		else
 			sprintf(msg,"你在 第 %d 行 第 %d 列 落子，网络下在 第 %d 行 第 %d 列",r+1,c+1,pos/N+1,pos%N+1);
 		if(winp(WHITE,pos/N,pos%N)){
