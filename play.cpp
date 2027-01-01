@@ -65,7 +65,7 @@ int pickmove(int *il){
 }
 void show(){
 	cls();
-	printf("五子棋  你执黑先行  棋盘 %d*%d\n\n",N,N);
+	printf("五子棋  你执黑  棋盘 %d*%d\n\n",N,N);
 	printf("%s\n\n    ",msg);
 	for(int j=0;j<N;j++)
 		printf("%-3d",j+1);
@@ -79,14 +79,14 @@ void show(){
 		}
 		printf("\n");
 	}
-	printf("\n每步输入 行 列（1-%d），输入后网络要思考几秒，X 是你，O 是网络\n",N);
+	printf("\n输入 行 列（1-%d）；X 你，O 网络\n",N);
 }
 int main(){
 	int i,r,c;
 	srand((unsigned)time(0));
 	init();
 	if(!loadw()){
-		printf("未找到权重 nn.w，请先运行 cycle.exe 训练一会儿\n");
+		printf("没找到 nn.w，先运行 cycle.exe 训练\n");
 		system("pause");
 		exit(0);
 	}
@@ -94,36 +94,36 @@ int main(){
 	strcpy(msg,"开局");
 	while(1){
 		show();
-		printf("\n你下在：");
+		printf("\n你下：");
 		scanf("%d %d",&r,&c);
 		if(r<1 || r>N || c<1 || c>N){
-			strcpy(msg,"坐标超出棋盘，请重新输入");
+			strcpy(msg,"坐标越界，重输");
 			continue;
 		}
 		r--,c--;
 		if(bd[r*N+c]){
-			strcpy(msg,"这个位置已经有棋子了，请重新输入");
+			strcpy(msg,"这里有棋子，重输");
 			continue;
 		}
 		bd[r*N+c]=BLACK;
 		if(winp(BLACK,r,c)){
-			sprintf(msg,"你在 第 %d 行 第 %d 列 落子，五子连珠",r+1,c+1);
+			sprintf(msg,"你下 %d,%d，五子连珠",r+1,c+1);
 			show();
-			printf("\n你赢了！\n");
+			printf("\n你赢了\n");
 			break;
 		}
 		int il=0,pos=pickmove(&il);
 		if(pos<0){
-			strcpy(msg,"棋盘已满，平局");
+			strcpy(msg,"棋盘满了，平局");
 			show();
-			printf("\n棋盘下满了，平局\n");
+			printf("\n棋盘满了，平局\n");
 			break;
 		}
 		bd[pos]=WHITE;
 		if(il)
-			sprintf(msg,"你在 第 %d 行 第 %d 列 落子，网络首选踩到已有棋子，改下在 第 %d 行 第 %d 列",r+1,c+1,pos/N+1,pos%N+1);
+			sprintf(msg,"你下 %d,%d；网络首选踩了已有棋子，改下 %d,%d",r+1,c+1,pos/N+1,pos%N+1);
 		else
-			sprintf(msg,"你在 第 %d 行 第 %d 列 落子，网络下在 第 %d 行 第 %d 列",r+1,c+1,pos/N+1,pos%N+1);
+			sprintf(msg,"你下 %d,%d；网络下 %d,%d",r+1,c+1,pos/N+1,pos%N+1);
 		if(winp(WHITE,pos/N,pos%N)){
 			show();
 			printf("\n网络五子连珠，你输了\n");

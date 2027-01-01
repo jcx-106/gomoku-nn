@@ -5,15 +5,15 @@
 		<title>五子棋训练数据</title>
 	</head>
 	<body>
-		<h3>五子棋训练数据（nn_log.csv，实时）</h3>
-		<p><button id="bind">选择工作区</button>　<b id="st">正在恢复上次的工作区…</b></p>
+		<h3>五子棋训练数据（nn_log.csv）</h3>
+		<p><button id="bind">选择工作区</button>　<b id="st">恢复上次工作区…</b></p>
 		<p id="act"></p>
 
-		<p>显示哪些线（勾选即时生效，各图共用，默认只勾「均 20 轮」和「全程均」）：</p>
+		<p>显示曲线（各图共用，默认「均 20 轮」「全程均」）：</p>
 		<p id="lg"></p>
-		<p>图里的背景色：浅蓝是 legal（prog=2，只训合法性），浅粉是 train（prog=1，训胜负）。</p>
+		<p>背景色：浅蓝 legal（prog=2），浅粉 train（prog=1）。</p>
 
-		<h3>首选落在已占格的次数</h3>
+		<h3>首选落在已占格的概率（%）</h3>
 		<p id="s1">未加载数据</p>
 		<svg id="g1" width="1000" height="430"></svg>
 
@@ -37,9 +37,8 @@
 		<p id="s3">未加载数据</p>
 		<svg id="g3" width="1000" height="430"></svg>
 
-		<p>线条一律是实线，颜色与上方勾选项一致：黑是每轮原始值，其余是最近 2、5、10、20、50、100、200 轮的滑动平均，灰色是截至该轮的全部历史平均；开头不足一个窗口时按现有的轮数平均。违规次数、四张胜率图的纵轴都从 0 起（胜率固定到 100），步数图的纵轴按当前显示的各条线自动缩放（只留一点边距），这样才能看出步数的起伏。评估胜率 = 100 × 胜 / (胜 + 负 + 平)，步数取 steps 列（自对弈每局平均手数）。</p>
-		<p>贪心 / AB2 / AB3 三张胜率图分别取日志第 13~15、16~18、19~21 列（gwin…adraw3）：12 列的老行没有这些列，按全败算，所以那三张图在早期数据段是 0。</p>
-		<p>工作区只绑定一次：以后打开本页会自动取回；页面每 2 秒看一眼 nn_log.csv 的修改时间，变了就重画，训练时不用手动刷新。</p>
+		<p>线条都是实线：黑=每轮值，彩线=近 2/5/10/20/50/100/200 轮平均，灰线=全程平均。</p>
+		<p>工作区只绑一次，以后打开自动读取；每 2 秒查 nn_log.csv 有没有变，变了就重画。</p>
 		<script>
 			var NS="http://www.w3.org/2000/svg";
 			var rows=[];
@@ -256,8 +255,8 @@
 
 			function draw(){
 				chart("g1","s1",function(r){
-					return r.ill;
-				},0,"首选落在已占格的次数",0);
+					return r.rate;
+				},0,"首选落在已占格概率 %",0);
 				chart("g2","s2",evr,100,"对随机胜率 %",0);
 				chart("g4","s4",gvr,100,"对贪心胜率 %",0);
 				chart("g5","s5",a2r,100,"对 AB2 胜率 %",0);
@@ -289,7 +288,7 @@
 						"w2":num(a,15),"l2":num(a,16),"d2":num(a,17),
 						"w3":num(a,18),"l3":num(a,19),"d3":num(a,20)
 					};
-					if(isNaN(r.ill) || isNaN(r.ew))
+					if(isNaN(r.rate) || isNaN(r.ew))
 						continue;
 					rows.push(r);
 				}
@@ -363,12 +362,12 @@
 						stamp=s;
 						parse(txt);
 						if(rows.length)
-							say("工作区「"+dir.name+"」　已同步 "+new Date(f.lastModified).toLocaleTimeString()+"　第 "+rows[0].round+" ~ "+rows[rows.length-1].round+" 轮，共 "+rows.length+" 条");
+							say("「"+dir.name+"」 第 "+rows[0].round+"~"+rows[rows.length-1].round+" 轮，共 "+rows.length+" 条，同步 "+new Date(f.lastModified).toLocaleTimeString());
 						else
-							say("工作区「"+dir.name+"」　nn_log.csv 里还没有有效数据");
+							say("nn_log.csv 里没有有效数据");
 					});
 				}).catch(function(e){
-					say("读 nn_log.csv 失败："+(e && e.name? e.name:e)+"，2 秒后自动重试（训练正在写时偶尔会这样）");
+					say("读 nn_log.csv 失败（"+(e && e.name? e.name:e)+"），2 秒后重试");
 				});
 			}
 
@@ -389,25 +388,25 @@
 				var a=document.getElementById("act"),b;
 				clearAct();
 				b=document.createElement("button");
-				b.textContent="允许访问";
+				b.textContent="授权";
 				b.onclick=function(){
 					perm(dir,true).then(function(s){
 						if(s=="granted"){
 							clearAct();
 							start();
 						}else
-							say("没有拿到读取权限");
+							say("未拿到读取权限");
 					}).catch(function(e){
-						say("申请权限失败："+(e && e.name? e.name:e));
+						say("申请权限失败（"+(e && e.name? e.name:e)+"）");
 					});
 				};
 				a.appendChild(b);
-				a.appendChild(document.createTextNode("　点一次就够了，之后只要浏览器记住这次授权就不用再点"));
+				a.appendChild(document.createTextNode("　点一次，以后自动读取"));
 			}
 
 			document.getElementById("bind").onclick=function(){
 				if(!window.showDirectoryPicker){
-					say("这个打开方式没有目录选择器：请改用 Edge 从 http://127.0.0.1 打开本页");
+					say("这里没有目录选择器，用 Edge 从 http://127.0.0.1 打开");
 					return;
 				}
 				window.showDirectoryPicker({"mode":"read","id":"nnlog"}).then(function(h){
@@ -415,14 +414,14 @@
 					stamp="";
 					clearAct();
 					return saveH(h).then(function(){
-						say("已绑定工作区「"+h.name+"」，正在读 nn_log.csv…");
+						say("已绑定「"+h.name+"」，读取中…");
 						start();
 					});
 				}).catch(function(e){
 					if(e && e.name=="AbortError")
-						say("已取消选择");
+						say("取消了");
 					else
-						say("打开目录选择器失败："+(e && e.name? e.name:e)+"（用 file:// 双击打开时会被浏览器拦，改用 http://127.0.0.1 打开即可）");
+						say("打不开目录选择器（"+(e && e.name? e.name:e)+"），改用 http://127.0.0.1 打开");
 				});
 			};
 
@@ -430,23 +429,23 @@
 			draw();
 			loadH().then(function(h){
 				if(!h){
-					say("还没绑定工作区：点左边的按钮，选一次「五子棋神经网络」文件夹");
+					say("还没绑定工作区，点「选择工作区」选一次项目文件夹");
 					return;
 				}
 				dir=h;
 				return perm(h,false).then(function(s){
 					if(s=="granted"){
-						say("正在读工作区「"+h.name+"」…");
+						say("读取「"+h.name+"」…");
 						start();
 					}else if(s=="denied"){
-						say("上次的读取权限被拒了，请重新选择工作区");
+						say("权限被拒，重新选工作区");
 					}else{
-						say("已记住工作区「"+h.name+"」，点下面的按钮授权后开始读取");
+						say("已记住「"+h.name+"」，点下面的按钮授权");
 						needAllow();
 					}
 				});
 			}).catch(function(e){
-				say("恢复上次的工作区失败："+(e && e.name? e.name:e)+"，请重新选择工作区");
+				say("恢复工作区失败（"+(e && e.name? e.name:e)+"），重新选一次");
 			});
 		</script>
 	</body>

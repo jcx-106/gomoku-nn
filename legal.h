@@ -45,7 +45,7 @@ namespace leg{
 			(*il)++;
 			y=k;
 			back();
-			step(-lr*1.2);
+			step(-lr);
 			fwd();
 		}
 		setmask(bd);
